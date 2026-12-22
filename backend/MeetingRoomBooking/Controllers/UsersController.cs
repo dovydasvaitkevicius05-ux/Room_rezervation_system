@@ -1,10 +1,8 @@
-﻿using MeetingRoomBooking.Data;
+﻿
 using MeetingRoomBooking.DTOs;
 using MeetingRoomBooking.DTOs.Users;
-using MeetingRoomBooking.Models;
-using MeetingRoomBooking.Models.Enums;
+using MeetingRoomBooking.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace MeetingRoomBooking.Controllers
 {
@@ -12,15 +10,11 @@ namespace MeetingRoomBooking.Controllers
     [Route("api/[controller]")]
     public class UsersController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly IUserService _userService;
 
-        /// <summary>
-        /// Database context.
-        /// </summary>
-        /// <param name="context">Application database context.</param>
-        public UsersController(AppDbContext context)
+        public UsersController(IUserService userService)
         {
-            _context = context;
+            _userService = userService;
         }
 
         /// <summary>
@@ -29,20 +23,9 @@ namespace MeetingRoomBooking.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<UserDto>>> GetUsersAsync()
         {
-            var users = await _context.Users
-                .Select(u => new UserDto
-                {
-                    Id = u.Id,
-                    Name = u.Name,
-                    Surname = u.Surname,
-                    ReservationIds = u.OrganizedReservations
-                        .Where(r => r.Status == ReservationStatus.Booked) 
-                        .Select(r => r.Id)
-                        .ToList()
-                })
-                .ToListAsync();
+            var users = await _userService.GetUsersAsync();
 
-            return users;
+            return Ok(users);
         }
 
         /// <summary>
@@ -51,18 +34,7 @@ namespace MeetingRoomBooking.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<UserDto>> GetUserAsync(int id)
         {
-            var user = await _context.Users
-                .Where(u => u.Id == id)
-                .Select(u => new UserDto
-                {
-                    Id = u.Id,
-                    Name = u.Name,
-                    Surname = u.Surname,
-                    ReservationIds = u.OrganizedReservations
-                        .Select(r => r.Id)
-                        .ToList()
-                })
-                .FirstOrDefaultAsync();
+            var user = await _userService.GetUserAsync(id);
 
             if (user == null)
             {
@@ -72,7 +44,7 @@ namespace MeetingRoomBooking.Controllers
                     "User was not found.");
             }
 
-            return user;
+            return Ok(user);
         }
 
         /// <summary>
@@ -81,23 +53,12 @@ namespace MeetingRoomBooking.Controllers
         [HttpPost]
         public async Task<ActionResult<UserDto>> CreateUserAsync(CreateUserDto dto)
         {
-            var user = new User
-            {
-                Name = dto.Name,
-                Surname = dto.Surname
-            };
+            var result = await _userService.CreateUserAsync(dto);
 
-            _context.Users.Add(user);
-            await _context.SaveChangesAsync();
-
-            var result = new UserDto
-            {
-                Id = user.Id,
-                Name = user.Name,
-                Surname = user.Surname
-            };
-
-            return CreatedAtAction(nameof(GetUserAsync), new { id = user.Id }, result);
+            return CreatedAtAction(
+                nameof(GetUserAsync),
+                new { id = result.Id },
+                result);
         }
 
         /// <summary>
@@ -106,20 +67,15 @@ namespace MeetingRoomBooking.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateUserAsync(int id, UpdateUserDto dto)
         {
-            var user = await _context.Users.FindAsync(id);
+            bool updated = await _userService.UpdateUserAsync(id, dto);
 
-            if (user == null)
+            if (!updated)
             {
                 return CreateError(
                     404,
                     "USER_NOT_FOUND",
                     "User was not found.");
             }
-
-            user.Name = dto.Name;
-            user.Surname = dto.Surname;
-
-            await _context.SaveChangesAsync();
 
             return NoContent();
         }
@@ -130,42 +86,32 @@ namespace MeetingRoomBooking.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteUserAsync(int id)
         {
-            var user = await _context.Users.FindAsync(id);
-
-            if (user == null)
+            try
             {
-                return CreateError(
-                    404,
-                    "USER_NOT_FOUND",
-                    "User was not found.");
+                bool deleted = await _userService.DeleteUserAsync(id);
+
+                if (!deleted)
+                {
+                    return CreateError(
+                        404,
+                        "USER_NOT_FOUND",
+                        "User was not found.");
+                }
+
+                return NoContent();
             }
-
-            // Checking if user has active reservations
-            bool hasReservations = await _context.Reservations.AnyAsync(r =>
-                r.OrganizerId == id &&
-                r.Status != ReservationStatus.Cancelled);
-
-            if (hasReservations)
+            catch (InvalidOperationException)
             {
                 return CreateError(
                     409,
                     "USER_HAS_RESERVATIONS",
                     "User cannot be deleted because they have reservations.");
             }
-
-            _context.Users.Remove(user);
-            await _context.SaveChangesAsync();
-
-            return NoContent();
         }
 
         /// <summary>
-        /// Error message if validation is wrong
+        /// Error message if validation is wrong.
         /// </summary>
-        /// <param name="status">Status of error</param>
-        /// <param name="errorCode">Code of the error</param>
-        /// <param name="message">Error message for human</param>
-        /// <returns>StatusCode</returns>
         private ActionResult CreateError(
             int status,
             string errorCode,

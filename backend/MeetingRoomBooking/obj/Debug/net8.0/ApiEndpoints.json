@@ -61,7 +61,7 @@
     ],
     "ReturnTypes": [
       {
-        "Type": "MeetingRoomBooking.Models.Reservation",
+        "Type": "MeetingRoomBooking.DTOs.Reservations.ReservationDto",
         "MediaTypes": [
           "text/plain",
           "application/json",
@@ -87,7 +87,7 @@
     ],
     "ReturnTypes": [
       {
-        "Type": "MeetingRoomBooking.Models.Reservation",
+        "Type": "MeetingRoomBooking.DTOs.Reservations.ReservationDto",
         "MediaTypes": [
           "text/plain",
           "application/json",
@@ -216,7 +216,17 @@
         "IsRequired": true
       }
     ],
-    "ReturnTypes": []
+    "ReturnTypes": [
+      {
+        "Type": "MeetingRoomBooking.DTOs.Rooms.RoomDto",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.RoomsController",

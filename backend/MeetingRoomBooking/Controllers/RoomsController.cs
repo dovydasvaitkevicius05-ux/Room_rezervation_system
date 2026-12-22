@@ -1,10 +1,7 @@
-﻿using MeetingRoomBooking.Data;
-using MeetingRoomBooking.DTOs;
+﻿using MeetingRoomBooking.DTOs;
 using MeetingRoomBooking.DTOs.Rooms;
-using MeetingRoomBooking.Models;
-using MeetingRoomBooking.Models.Enums;
+using MeetingRoomBooking.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace MeetingRoomBooking.Controllers
 {
@@ -12,60 +9,23 @@ namespace MeetingRoomBooking.Controllers
     [Route("api/[controller]")]
     public class RoomsController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly IRoomsService _roomsService;
 
-        /// <summary>
-        /// Database context.
-        /// </summary>
-        /// <param name="context">Application database context.</param>
-        public RoomsController(AppDbContext context)
+        public RoomsController(IRoomsService roomsService)
         {
-            _context = context;
+            _roomsService = roomsService;
         }
 
         /// <summary>
         /// Get all rooms.
         /// </summary>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<RoomDto>>> GetRoomsAsync([FromQuery] RoomFilterDto filter)
+        public async Task<ActionResult<IEnumerable<RoomDto>>> GetRoomsAsync(
+            [FromQuery] RoomFilterDto filter)
         {
-            var query = _context.Rooms.AsQueryable();
+            var rooms = await _roomsService.GetRoomsAsync(filter);
 
-            // Filter by minimum capacity
-            if (filter.MinCapacity.HasValue)
-            {
-                query = query.Where(room =>
-                    room.MaxCapacity >= filter.MinCapacity.Value);
-            }
-
-            // Filter by floor
-            if (filter.Floor.HasValue)
-            {
-                query = query.Where(room =>
-                    room.Floor == filter.Floor.Value);
-            }
-
-            // Filter by equipment
-            if (filter.Equipment.HasValue)
-            {
-                query = query.Where(room =>
-                    room.Equipment.Contains(filter.Equipment.Value));
-            }
-
-            var rooms = await query
-           .Select(room => new RoomDto
-           {
-               Id = room.Id,
-               Name = room.Name,
-               Capacity = room.MaxCapacity,
-               Floor = room.Floor,
-               Location = room.Location,
-               Equipment = room.Equipment,
-               Status = room.Status
-           })
-           .ToListAsync();
-
-            return rooms;
+            return Ok(rooms);
         }
 
         /// <summary>
@@ -74,51 +34,27 @@ namespace MeetingRoomBooking.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<RoomDto>> GetRoomAsync(int id)
         {
-            var room = await _context.Rooms
-            .Where(r => r.Id == id)
-            .Select(r => new RoomDto
+            var room = await _roomsService.GetRoomAsync(id);
+
+            if (room == null)
             {
-                Id = r.Id,
-                Name = r.Name,
-                Capacity = r.MaxCapacity,
-                Floor = r.Floor,
-                Location = r.Location,
-                Equipment = r.Equipment,
-                Status = r.Status
-            })
-            .FirstOrDefaultAsync();
+                return CreateError(
+                    404,
+                    "ROOM_NOT_FOUND",
+                    "Room was not found.");
+            }
 
-                if (room == null)
-                {
-                    return CreateError(
-                        404,
-                        "ROOM_NOT_FOUND",
-                        "Room was not found.");
-                }
-
-                return room;
+            return Ok(room);
         }
 
         /// <summary>
         /// Create a new room.
         /// </summary>
         [HttpPost]
-        public async Task<ActionResult> CreateRoomAsync(
+        public async Task<ActionResult<RoomDto>> CreateRoomAsync(
             CreateRoomDto dto)
         {
-            var room = new Room
-            {
-                Name = dto.Name,
-                MaxCapacity = dto.MaxCapacity,
-                Floor = dto.Floor,
-                Location = dto.Location,
-                Equipment = dto.Equipment,
-                Status = dto.Status
-            };
-
-            _context.Rooms.Add(room);
-
-            await _context.SaveChangesAsync();
+            var room = await _roomsService.CreateRoomAsync(dto);
 
             return CreatedAtAction(
                 nameof(GetRoomAsync),
@@ -131,27 +67,18 @@ namespace MeetingRoomBooking.Controllers
         /// </summary>
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateRoomAsync(
-    int id,
-    UpdateRoomDto dto)
+            int id,
+            UpdateRoomDto dto)
         {
-            var room = await _context.Rooms.FindAsync(id);
+            bool updated = await _roomsService.UpdateRoomAsync(id, dto);
 
-            if (room == null)
+            if (!updated)
             {
                 return CreateError(
                     404,
                     "ROOM_NOT_FOUND",
                     "Room was not found.");
             }
-
-            room.Name = dto.Name;
-            room.MaxCapacity = dto.MaxCapacity;
-            room.Floor = dto.Floor;
-            room.Location = dto.Location;
-            room.Equipment = dto.Equipment;
-            room.Status = dto.Status;
-
-            await _context.SaveChangesAsync();
 
             return NoContent();
         }
@@ -162,47 +89,36 @@ namespace MeetingRoomBooking.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteRoomAsync(int id)
         {
-            var room = await _context.Rooms.FindAsync(id);
-
-            if (room == null)
+            try
             {
-                return CreateError(
-                    404,
-                    "ROOM_NOT_FOUND",
-                    "Room was not found.");
+                bool deleted = await _roomsService.DeleteRoomAsync(id);
+
+                if (!deleted)
+                {
+                    return CreateError(
+                        404,
+                        "ROOM_NOT_FOUND",
+                        "Room was not found.");
+                }
+
+                return NoContent();
             }
-
-            //Cheking if room has active reservations
-            bool hasReservations =
-                await _context.Reservations.AnyAsync(r =>
-                    r.RoomId == id &&
-                    r.Status != ReservationStatus.Cancelled);
-
-            if (hasReservations)
+            catch (InvalidOperationException)
             {
                 return CreateError(
                     409,
                     "ROOM_HAS_RESERVATIONS",
                     "Room cannot be deleted because it has reservations.");
             }
-
-            _context.Rooms.Remove(room);
-
-            await _context.SaveChangesAsync();
-
-            return NoContent();
         }
+
         /// <summary>
-        /// Error message if validation is wrong
+        /// Error response.
         /// </summary>
-        /// <param name="status">Status of error</param>
-        /// <param name="errorCode">Code of the error</param>
-        /// <param name="message">Error message for human</param>
-        /// <returns>StatusCode</returns>
         private ActionResult CreateError(
-        int status,
-        string errorCode,
-        string message)
+            int status,
+            string errorCode,
+            string message)
         {
             return StatusCode(status, new ErrorResponseDto
             {

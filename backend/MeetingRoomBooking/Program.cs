@@ -1,6 +1,8 @@
-using MeetingRoomBooking.Data;
-using Microsoft.EntityFrameworkCore;
 using MeetingRoomBooking.Configuration;
+using MeetingRoomBooking.Data;
+using MeetingRoomBooking.Services;
+using MeetingRoomBooking.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +23,14 @@ builder.Services.AddCors(options =>
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IRoomsUsageService, RoomsUsageService>();
+builder.Services.AddScoped<IRoomsService, RoomsService>();
+builder.Services.AddScoped<IReservationsService, ReservationsService>();
+
+
+
 
 var app = builder.Build();
 

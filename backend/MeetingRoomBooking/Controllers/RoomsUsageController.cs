@@ -1,9 +1,6 @@
-﻿using MeetingRoomBooking.Data;
-using MeetingRoomBooking.DTOs;
-using MeetingRoomBooking.DTOs.RoomUsage;
-using MeetingRoomBooking.Models.Enums;
+﻿using MeetingRoomBooking.DTOs.RoomUsage;
+using MeetingRoomBooking.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace MeetingRoomBooking.Controllers
 {
@@ -11,11 +8,11 @@ namespace MeetingRoomBooking.Controllers
     [Route("api/[controller]")]
     public class RoomsUsageController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly IRoomsUsageService _roomsUsageService;
 
-        public RoomsUsageController(AppDbContext context)
+        public RoomsUsageController(IRoomsUsageService roomsUsageService)
         {
-            _context = context;
+            _roomsUsageService = roomsUsageService;
         }
 
         /// <summary>
@@ -25,69 +22,21 @@ namespace MeetingRoomBooking.Controllers
         [HttpGet("most-popular")]
         public async Task<ActionResult<IEnumerable<RoomUsageDto>>> GetMostPopularRoomsAsync()
         {
-            var rooms = await _context.Rooms
-                .Select(room => new RoomUsageDto
-                {
-                    RoomId = room.Id,
-                    RoomName = room.Name,
-                    Capacity = room.MaxCapacity,
-                    Floor = room.Floor,
-                    Location = room.Location,
-                    Equipment = room.Equipment,
-                    Status = room.Status,
+            var rooms = await _roomsUsageService.GetMostPopularRoomsAsync();
 
-                    ReservationCount =
-                        _context.Reservations.Count(r =>
-                            r.RoomId == room.Id &&
-                            r.Status != ReservationStatus.Cancelled),
-
-                    CancelledReservationCount =
-                        _context.Reservations.Count(r =>
-                            r.RoomId == room.Id &&
-                            r.Status == ReservationStatus.Cancelled)
-                })
-                .OrderByDescending(r => r.ReservationCount)
-                .ThenBy(r => r.CancelledReservationCount)
-
-                .ToListAsync();
-
-            return rooms;
+            return Ok(rooms);
         }
 
         /// <summary>
-        /// Least popular rooms.
+        /// Most cancelled rooms.
         /// Shows active and cancelled reservation counts.
         /// </summary>
         [HttpGet("most-canceled")]
         public async Task<ActionResult<IEnumerable<RoomUsageDto>>> GetMostCanceledRoomsAsync()
         {
-            var rooms = await _context.Rooms
-                .Select(room => new RoomUsageDto
-                {
-                    RoomId = room.Id,
-                    RoomName = room.Name,
-                    Capacity = room.MaxCapacity,
-                    Floor = room.Floor,
-                    Location = room.Location,
-                    Equipment = room.Equipment,
-                    Status = room.Status,
+            var rooms = await _roomsUsageService.GetMostCanceledRoomsAsync();
 
-                    ReservationCount =
-                        _context.Reservations.Count(r =>
-                            r.RoomId == room.Id &&
-                            r.Status != ReservationStatus.Cancelled),
-
-                    CancelledReservationCount =
-                        _context.Reservations.Count(r =>
-                            r.RoomId == room.Id &&
-                            r.Status == ReservationStatus.Cancelled)
-                })
-                .OrderByDescending(r => r.CancelledReservationCount)
-                .ThenByDescending(r => r.ReservationCount)
-                .Take(5)
-                .ToListAsync();
-
-            return rooms;
+            return Ok(rooms);
         }
     }
 }
