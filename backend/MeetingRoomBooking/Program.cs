@@ -1,5 +1,6 @@
 using MeetingRoomBooking.Configuration;
 using MeetingRoomBooking.Data;
+using MeetingRoomBooking.Mapping;
 using MeetingRoomBooking.Services;
 using MeetingRoomBooking.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +24,8 @@ builder.Services.AddCors(options =>
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+builder.Services.AddAutoMapper(cfg => { }, typeof(ReservationProfile));
 
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IRoomsUsageService, RoomsUsageService>();

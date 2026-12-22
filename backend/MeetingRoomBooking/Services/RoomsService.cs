@@ -1,4 +1,6 @@
-﻿using MeetingRoomBooking.Data;
+﻿using AutoMapper;
+using AutoMapper.QueryableExtensions;
+using MeetingRoomBooking.Data;
 using MeetingRoomBooking.DTOs.Rooms;
 using MeetingRoomBooking.Models;
 using MeetingRoomBooking.Models.Enums;
@@ -10,10 +12,12 @@ namespace MeetingRoomBooking.Services
     public class RoomsService : IRoomsService
     {
         private readonly AppDbContext _context;
+        private readonly IMapper _mapper;
 
-        public RoomsService(AppDbContext context)
+        public RoomsService(AppDbContext context, IMapper mapper)
         {
             _context = context;
+            _mapper = mapper;
         }
 
         public async Task<IEnumerable<RoomDto>> GetRoomsAsync(RoomFilterDto filter)
@@ -41,82 +45,40 @@ namespace MeetingRoomBooking.Services
                     room.Equipment.Contains(filter.Equipment.Value));
             }
 
-            var rooms = await query
-                .Select(room => new RoomDto
-                {
-                    Id = room.Id,
-                    Name = room.Name,
-                    Capacity = room.MaxCapacity,
-                    Floor = room.Floor,
-                    Location = room.Location,
-                    Equipment = room.Equipment,
-                    Status = room.Status
-                })
+            return await query
+                .ProjectTo<RoomDto>(_mapper.ConfigurationProvider)
                 .ToListAsync();
-
-            return rooms;
         }
 
         public async Task<RoomDto?> GetRoomAsync(int id)
         {
-            var room = await _context.Rooms
+            return await _context.Rooms
                 .Where(r => r.Id == id)
-                .Select(r => new RoomDto
-                {
-                    Id = r.Id,
-                    Name = r.Name,
-                    Capacity = r.MaxCapacity,
-                    Floor = r.Floor,
-                    Location = r.Location,
-                    Equipment = r.Equipment,
-                    Status = r.Status
-                })
+                .ProjectTo<RoomDto>(_mapper.ConfigurationProvider)
                 .FirstOrDefaultAsync();
-
-            return room;
         }
 
         public async Task<RoomDto> CreateRoomAsync(CreateRoomDto dto)
         {
-            var room = new Room
-            {
-                Name = dto.Name,
-                MaxCapacity = dto.MaxCapacity,
-                Floor = dto.Floor,
-                Location = dto.Location,
-                Equipment = dto.Equipment,
-                Status = dto.Status
-            };
+            var room = _mapper.Map<Room>(dto);
 
             _context.Rooms.Add(room);
 
             await _context.SaveChangesAsync();
 
-            return new RoomDto
-            {
-                Id = room.Id,
-                Name = room.Name,
-                Capacity = room.MaxCapacity,
-                Floor = room.Floor,
-                Location = room.Location,
-                Equipment = room.Equipment,
-                Status = room.Status
-            };
+            return _mapper.Map<RoomDto>(room);
         }
 
-        public async Task<bool> UpdateRoomAsync(int id, UpdateRoomDto dto)
+        public async Task<bool> UpdateRoomAsync(
+            int id,
+            UpdateRoomDto dto)
         {
             var room = await _context.Rooms.FindAsync(id);
 
             if (room == null)
                 return false;
 
-            room.Name = dto.Name;
-            room.MaxCapacity = dto.MaxCapacity;
-            room.Floor = dto.Floor;
-            room.Location = dto.Location;
-            room.Equipment = dto.Equipment;
-            room.Status = dto.Status;
+            _mapper.Map(dto, room);
 
             await _context.SaveChangesAsync();
 

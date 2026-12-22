@@ -5,10 +5,13 @@ using MeetingRoomBooking.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 
+
 namespace MeetingRoomBooking.Services
 {
     public class RoomsUsageService : IRoomsUsageService
     {
+        private const int MostCancelledRoomsLimit = 5;
+
         private readonly AppDbContext _context;
 
         public RoomsUsageService(AppDbContext context)
@@ -70,7 +73,7 @@ namespace MeetingRoomBooking.Services
                 })
                 .OrderByDescending(r => r.CancelledReservationCount)
                 .ThenByDescending(r => r.ReservationCount)
-                .Take(5)
+                .Take(MostCancelledRoomsLimit)
                 .ToListAsync();
 
             return rooms;

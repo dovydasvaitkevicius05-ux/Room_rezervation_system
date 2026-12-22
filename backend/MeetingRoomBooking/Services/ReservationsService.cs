@@ -1,8 +1,11 @@
-﻿using MeetingRoomBooking.Configuration;
+﻿using AutoMapper;
+using AutoMapper.QueryableExtensions;
+using MeetingRoomBooking.Configuration;
 using MeetingRoomBooking.Data;
 using MeetingRoomBooking.DTOs.Reservations;
 using MeetingRoomBooking.Models;
 using MeetingRoomBooking.Models.Enums;
+using MeetingRoomBooking.Services.Constants;
 using MeetingRoomBooking.Services.Exceptions;
 using MeetingRoomBooking.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -14,13 +17,16 @@ namespace MeetingRoomBooking.Services
     {
         private readonly AppDbContext _context;
         private readonly BookingSettings _bookingSettings;
+        private readonly IMapper _mapper;
 
         public ReservationsService(
             AppDbContext context,
-            IOptions<BookingSettings> options)
+            IOptions<BookingSettings> options,
+            IMapper mapper)
         {
             _context = context;
             _bookingSettings = options.Value;
+            _mapper = mapper;
         }
 
         public async Task<IEnumerable<ReservationDto>> GetReservationsAsync(
@@ -33,7 +39,7 @@ namespace MeetingRoomBooking.Services
             {
                 throw new ReservationServiceException(
                     ReservationErrorType.BadRequest,
-                    "INVALID_DATE_RANGE",
+                    ReservationErrorCodes.InvalidDateRange,
                     "'From' date must be earlier than or equal to 'To' date.");
             }
 
@@ -72,17 +78,7 @@ namespace MeetingRoomBooking.Services
 
             return await query
                 .OrderBy(r => r.PlannedStart)
-                .Select(r => new ReservationDto
-                {
-                    Id = r.Id,
-                    OrganizerId = r.OrganizerId,
-                    RoomId = r.RoomId,
-                    Title = r.Title,
-                    PlannedStart = r.PlannedStart,
-                    PlannedEnd = r.PlannedEnd,
-                    ParticipantCount = r.ParticipantCount,
-                    Status = r.Status
-                })
+                .ProjectTo<ReservationDto>(_mapper.ConfigurationProvider)
                 .ToListAsync();
         }
 
@@ -90,32 +86,14 @@ namespace MeetingRoomBooking.Services
         {
             return await _context.Reservations
                 .Where(r => r.Id == id)
-                .Select(r => new ReservationDto
-                {
-                    Id = r.Id,
-                    OrganizerId = r.OrganizerId,
-                    RoomId = r.RoomId,
-                    Title = r.Title,
-                    PlannedStart = r.PlannedStart,
-                    PlannedEnd = r.PlannedEnd,
-                    ParticipantCount = r.ParticipantCount,
-                    Status = r.Status
-                })
+                .ProjectTo<ReservationDto>(_mapper.ConfigurationProvider)
                 .FirstOrDefaultAsync();
         }
 
         public async Task<ReservationDto> CreateReservationAsync(
             CreateReservationDto dto)
         {
-            var reservation = new Reservation
-            {
-                RoomId = dto.RoomId,
-                OrganizerId = dto.OrganizerId,
-                Title = dto.Title,
-                PlannedStart = dto.PlannedStart,
-                PlannedEnd = dto.PlannedEnd,
-                ParticipantCount = dto.ParticipantCount
-            };
+            var reservation = _mapper.Map<Reservation>(dto);
 
             await ValidateReservationAsync(reservation);
 
@@ -123,7 +101,7 @@ namespace MeetingRoomBooking.Services
 
             await _context.SaveChangesAsync();
 
-            return MapToDto(reservation);
+            return _mapper.Map<ReservationDto>(reservation);
         }
 
         public async Task<bool> CancelReservationAsync(int id)
@@ -137,7 +115,7 @@ namespace MeetingRoomBooking.Services
             {
                 throw new ReservationServiceException(
                     ReservationErrorType.Conflict,
-                    "INVALID_STATUS",
+                    ReservationErrorCodes.InvalidStatus,
                     "Only booked reservations can be cancelled.");
             }
 
@@ -159,7 +137,7 @@ namespace MeetingRoomBooking.Services
             {
                 throw new ReservationServiceException(
                     ReservationErrorType.Conflict,
-                    "INVALID_STATUS",
+                    ReservationErrorCodes.InvalidStatus,
                     "Only booked reservations can be ended early.");
             }
 
@@ -170,7 +148,7 @@ namespace MeetingRoomBooking.Services
             {
                 throw new ReservationServiceException(
                     ReservationErrorType.BadRequest,
-                    "RESERVATION_NOT_IN_PROGRESS",
+                    ReservationErrorCodes.ReservationNotInProgress,
                     "Only a reservation that is currently in progress can be ended early.");
             }
 
@@ -195,31 +173,16 @@ namespace MeetingRoomBooking.Services
             {
                 throw new ReservationServiceException(
                     ReservationErrorType.Conflict,
-                    "INVALID_STATUS",
+                    ReservationErrorCodes.InvalidStatus,
                     "Only booked reservations can be updated.");
             }
 
             // Temporary object for validation
-            var candidate = new Reservation
-            {
-                Id = id,
-                RoomId = dto.RoomId,
-                OrganizerId = dto.OrganizerId,
-                Title = dto.Title,
-                PlannedStart = dto.PlannedStart,
-                PlannedEnd = dto.PlannedEnd,
-                ParticipantCount = dto.ParticipantCount,
-                Status = existing.Status
-            };
+            var candidate = _mapper.Map<Reservation>(dto);
 
             await ValidateReservationAsync(candidate);
 
-            existing.RoomId = dto.RoomId;
-            existing.OrganizerId = dto.OrganizerId;
-            existing.Title = dto.Title;
-            existing.PlannedStart = dto.PlannedStart;
-            existing.PlannedEnd = dto.PlannedEnd;
-            existing.ParticipantCount = dto.ParticipantCount;
+            _mapper.Map(dto, existing);
 
             await _context.SaveChangesAsync();
 
@@ -250,7 +213,7 @@ namespace MeetingRoomBooking.Services
             {
                 throw new ReservationServiceException(
                     ReservationErrorType.BadRequest,
-                    "INVALID_START_TIME",
+                    ReservationErrorCodes.InvalidStartTime,
                     "Reservation start time must be in the future.");
             }
 
@@ -259,7 +222,7 @@ namespace MeetingRoomBooking.Services
             {
                 throw new ReservationServiceException(
                     ReservationErrorType.BadRequest,
-                    "INVALID_END_TIME",
+                    ReservationErrorCodes.InvalidEndTime,
                     "Reservation end time must be after start time.");
             }
 
@@ -272,7 +235,7 @@ namespace MeetingRoomBooking.Services
             {
                 throw new ReservationServiceException(
                     ReservationErrorType.BadRequest,
-                    "MAX_DURATION_EXCEEDED",
+                    ReservationErrorCodes.MaxDurationExceeded,
                     $"Reservation duration cannot exceed {_bookingSettings.MaxReservationDurationDays} days.");
             }
 
@@ -282,7 +245,7 @@ namespace MeetingRoomBooking.Services
             {
                 throw new ReservationServiceException(
                     ReservationErrorType.BadRequest,
-                    "BOOKING_HORIZON_EXCEEDED",
+                    ReservationErrorCodes.BookingHorizonExceeded,
                     $"Reservation cannot start more than {_bookingSettings.MaxBookingHorizonDays} days in advance.");
             }
 
@@ -293,7 +256,7 @@ namespace MeetingRoomBooking.Services
             {
                 throw new ReservationServiceException(
                     ReservationErrorType.NotFound,
-                    "ROOM_NOT_FOUND",
+                    ReservationErrorCodes.RoomNotFound,
                     "Selected room does not exist.");
             }
 
@@ -305,7 +268,7 @@ namespace MeetingRoomBooking.Services
             {
                 throw new ReservationServiceException(
                     ReservationErrorType.NotFound,
-                    "USER_NOT_FOUND",
+                    ReservationErrorCodes.UserNotFound,
                     "Selected organizer does not exist.");
             }
 
@@ -314,7 +277,7 @@ namespace MeetingRoomBooking.Services
             {
                 throw new ReservationServiceException(
                     ReservationErrorType.BadRequest,
-                    "ROOM_INACTIVE",
+                    ReservationErrorCodes.RoomInactive,
                     "Inactive room cannot be booked.");
             }
 
@@ -323,7 +286,7 @@ namespace MeetingRoomBooking.Services
             {
                 throw new ReservationServiceException(
                     ReservationErrorType.BadRequest,
-                    "ROOM_CAPACITY_EXCEEDED",
+                    ReservationErrorCodes.RoomCapacityExceeded,
                     $"Room capacity is {room.MaxCapacity} participants.");
             }
 
@@ -339,7 +302,7 @@ namespace MeetingRoomBooking.Services
             {
                 throw new ReservationServiceException(
                     ReservationErrorType.Conflict,
-                    "ROOM_BOOKING_CONFLICT",
+                    ReservationErrorCodes.RoomBookingConflict,
                     "Room is already booked during the selected time.");
             }
 
@@ -355,24 +318,9 @@ namespace MeetingRoomBooking.Services
             {
                 throw new ReservationServiceException(
                     ReservationErrorType.Conflict,
-                    "ORGANIZER_BOOKING_CONFLICT",
+                    ReservationErrorCodes.OrganizerBookingConflict,
                     "Organizer already has another meeting at the selected time.");
             }
-        }
-
-        private static ReservationDto MapToDto(Reservation reservation)
-        {
-            return new ReservationDto
-            {
-                Id = reservation.Id,
-                OrganizerId = reservation.OrganizerId,
-                RoomId = reservation.RoomId,
-                Title = reservation.Title,
-                PlannedStart = reservation.PlannedStart,
-                PlannedEnd = reservation.PlannedEnd,
-                ParticipantCount = reservation.ParticipantCount,
-                Status = reservation.Status
-            };
         }
     }
 }

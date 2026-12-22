@@ -346,3 +346,11 @@ C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system
 C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\obj\Debug\net8.0\scopedcss\scopedcss.cache
 C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\obj\Debug\net8.0\swae.build.ex.cache
 C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\bin\Debug\net8.0\AutoMapper.dll
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\bin\Debug\net8.0\Microsoft.Bcl.HashCode.dll
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\bin\Debug\net8.0\Microsoft.Extensions.Primitives.dll
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\bin\Debug\net8.0\Microsoft.IdentityModel.Abstractions.dll
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\bin\Debug\net8.0\Microsoft.IdentityModel.JsonWebTokens.dll
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\bin\Debug\net8.0\Microsoft.IdentityModel.Logging.dll
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\bin\Debug\net8.0\Microsoft.IdentityModel.Tokens.dll
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\bin\Debug\net8.0\System.Diagnostics.DiagnosticSource.dll

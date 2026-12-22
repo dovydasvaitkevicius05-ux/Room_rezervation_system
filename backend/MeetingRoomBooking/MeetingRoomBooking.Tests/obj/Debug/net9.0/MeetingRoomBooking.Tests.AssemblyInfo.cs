@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MeetingRoomBooking.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+59faf2db31adff1a5408bfe12610e179ca244a96")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+acdab9413e9252b968aa2467ae4b9480f1f9d9be")]
 [assembly: System.Reflection.AssemblyProductAttribute("MeetingRoomBooking.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MeetingRoomBooking.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

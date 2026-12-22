@@ -1,4 +1,6 @@
-﻿using MeetingRoomBooking.Data;
+﻿using AutoMapper;
+using AutoMapper.QueryableExtensions;
+using MeetingRoomBooking.Data;
 using MeetingRoomBooking.DTOs.Users;
 using MeetingRoomBooking.Models;
 using MeetingRoomBooking.Models.Enums;
@@ -10,10 +12,12 @@ namespace MeetingRoomBooking.Services
     public class UserService : IUserService
     {
         private readonly AppDbContext _context;
+        private readonly IMapper _mapper;
 
-        public UserService(AppDbContext context)
+        public UserService(AppDbContext context, IMapper mapper)
         {
             _context = context;
+            _mapper = mapper;
         }
 
         public async Task<IEnumerable<UserDto>> GetUsersAsync()
@@ -52,23 +56,13 @@ namespace MeetingRoomBooking.Services
 
         public async Task<UserDto> CreateUserAsync(CreateUserDto dto)
         {
-            var user = new User
-            {
-                Name = dto.Name,
-                Surname = dto.Surname
-            };
+            var user = _mapper.Map<User>(dto);
 
             _context.Users.Add(user);
+
             await _context.SaveChangesAsync();
 
-            var result = new UserDto
-            {
-                Id = user.Id,
-                Name = user.Name,
-                Surname = user.Surname
-            };
-
-            return result;
+            return _mapper.Map<UserDto>(user);
         }
 
         public async Task<bool> UpdateUserAsync(int id, UpdateUserDto dto)
@@ -76,12 +70,9 @@ namespace MeetingRoomBooking.Services
             var user = await _context.Users.FindAsync(id);
 
             if (user == null)
-            {
                 return false;
-            }
 
-            user.Name = dto.Name;
-            user.Surname = dto.Surname;
+            _mapper.Map(dto, user);
 
             await _context.SaveChangesAsync();
 
