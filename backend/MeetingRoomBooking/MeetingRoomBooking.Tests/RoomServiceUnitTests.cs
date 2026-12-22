@@ -25,7 +25,7 @@ namespace MeetingRoomBooking.Tests
             var controller = new RoomsController(context);
 
             // Act: request rooms that fit at least 10 people
-            var result = await controller.GetRooms(new RoomFilterDto { MinCapacity = 10 });
+            var result = await controller.GetRoomsAsync(new RoomFilterDto { MinCapacity = 10 });
 
             // Assert: only "Medium" and "Large" are returned; "Small" is excluded
             var rooms = Assert.IsAssignableFrom<IEnumerable<RoomDto>>(result.Value).ToList();
@@ -50,7 +50,7 @@ namespace MeetingRoomBooking.Tests
             var controller = new RoomsController(context);
 
             // Act: request rooms on floor 2
-            var result = await controller.GetRooms(new RoomFilterDto { Floor = 2 });
+            var result = await controller.GetRoomsAsync(new RoomFilterDto { Floor = 2 });
 
             // Assert: exactly the two floor-2 rooms are returned
             var rooms = Assert.IsAssignableFrom<IEnumerable<RoomDto>>(result.Value).ToList();

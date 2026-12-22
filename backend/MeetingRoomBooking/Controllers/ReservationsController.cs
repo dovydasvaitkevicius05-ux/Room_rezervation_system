@@ -29,7 +29,7 @@ namespace MeetingRoomBooking.Controllers
         /// Get all reservations.
         /// </summary>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<ReservationDto>>> GetReservations(
+        public async Task<ActionResult<IEnumerable<ReservationDto>>> GetReservationsAsync(
             [FromQuery] ReservationFilterDto filter)
         {
             // Date range validation
@@ -96,7 +96,7 @@ namespace MeetingRoomBooking.Controllers
         /// Get reservation by ID.
         /// </summary>
         [HttpGet("{id}")]
-        public async Task<ActionResult<Reservation>> GetReservation(int id)
+        public async Task<ActionResult<Reservation>> GetReservationAsync(int id)
         {
             var reservation = await _context.Reservations
                 .FirstOrDefaultAsync(r => r.Id == id);
@@ -113,7 +113,7 @@ namespace MeetingRoomBooking.Controllers
         /// Create a new reservation.
         /// </summary>
         [HttpPost]
-        public async Task<ActionResult<Reservation>> CreateReservation(CreateReservationDto dto)
+        public async Task<ActionResult<Reservation>> CreateReservationAsync(CreateReservationDto dto)
         {
             var reservation = new Reservation
             {
@@ -124,7 +124,7 @@ namespace MeetingRoomBooking.Controllers
                 PlannedEnd = dto.PlannedEnd,
                 ParticipantCount = dto.ParticipantCount,
             };
-            var validationResult = await ValidateReservation(reservation);
+            var validationResult = await ValidateReservationAsync(reservation);
 
             if (validationResult != null)
             {
@@ -136,7 +136,7 @@ namespace MeetingRoomBooking.Controllers
             await _context.SaveChangesAsync();
 
             return CreatedAtAction(
-                nameof(GetReservation),
+                nameof(GetReservationAsync),
                 new { id = reservation.Id },
                 reservation);
         }
@@ -145,7 +145,7 @@ namespace MeetingRoomBooking.Controllers
         /// Cancel existing reservation.
         /// </summary>
         [HttpPut("{id}/cancel")]
-        public async Task<IActionResult> CancelReservation(
+        public async Task<IActionResult> CancelReservationAsync(
             int id
             )
         {
@@ -176,7 +176,7 @@ namespace MeetingRoomBooking.Controllers
         /// End existing reservation early.
         /// </summary>
         [HttpPut("{id}/endEarly")]
-        public async Task<IActionResult> EndReservationEarly(int id)
+        public async Task<IActionResult> EndReservationEarlyAsync(int id)
         {
             var reservation = await _context.Reservations.FindAsync(id);
 
@@ -215,7 +215,7 @@ namespace MeetingRoomBooking.Controllers
         /// Update existing reservation.
         /// </summary>
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateReservation(
+        public async Task<IActionResult> UpdateReservationAsync(
     int id,
     UpdateReservationDto dto)
         {
@@ -247,7 +247,7 @@ namespace MeetingRoomBooking.Controllers
                 Status = existing.Status
             };
 
-            var validationResult = await ValidateReservation(candidate);
+            var validationResult = await ValidateReservationAsync(candidate);
 
             if (validationResult != null)
             {
@@ -270,7 +270,7 @@ namespace MeetingRoomBooking.Controllers
         /// Delete reservation.
         /// </summary>
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteReservation(int id)
+        public async Task<IActionResult> DeleteReservationAsync(int id)
         {
             var reservation =
                 await _context.Reservations.FindAsync(id);
@@ -290,7 +290,7 @@ namespace MeetingRoomBooking.Controllers
         /// <summary>
         /// Validates reservation booking rules.
         /// </summary>
-        private async Task<ActionResult?> ValidateReservation(
+        private async Task<ActionResult?> ValidateReservationAsync(
             Reservation reservation)
         {
             // Start must be in the future

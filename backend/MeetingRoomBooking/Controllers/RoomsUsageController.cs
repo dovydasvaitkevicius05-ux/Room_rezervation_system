@@ -23,7 +23,7 @@ namespace MeetingRoomBooking.Controllers
         /// Counts reservations except cancelled ones.
         /// </summary>
         [HttpGet("most-popular")]
-        public async Task<ActionResult<IEnumerable<RoomUsageDto>>> GetMostPopularRooms()
+        public async Task<ActionResult<IEnumerable<RoomUsageDto>>> GetMostPopularRoomsAsync()
         {
             var rooms = await _context.Rooms
                 .Select(room => new RoomUsageDto
@@ -59,7 +59,7 @@ namespace MeetingRoomBooking.Controllers
         /// Shows active and cancelled reservation counts.
         /// </summary>
         [HttpGet("most-canceled")]
-        public async Task<ActionResult<IEnumerable<RoomUsageDto>>> GetMostCanceledRooms()
+        public async Task<ActionResult<IEnumerable<RoomUsageDto>>> GetMostCanceledRoomsAsync()
         {
             var rooms = await _context.Rooms
                 .Select(room => new RoomUsageDto

@@ -335,3 +335,14 @@ C:\Users\vaido\Desktop\Projektai\Room_reservation_system\test\Room_rezervation_s
 C:\Users\vaido\Desktop\Projektai\Room_reservation_system\test\Room_rezervation_system\backend\MeetingRoomBooking\obj\Debug\net8.0\MeetingRoomBooking.pdb
 C:\Users\vaido\Desktop\Projektai\Room_reservation_system\test\Room_rezervation_system\backend\MeetingRoomBooking\obj\Debug\net8.0\MeetingRoomBooking.genruntimeconfig.cache
 C:\Users\vaido\Desktop\Projektai\Room_reservation_system\test\Room_rezervation_system\backend\MeetingRoomBooking\obj\Debug\net8.0\ref\MeetingRoomBooking.dll
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\bin\Debug\net8.0\MeetingRoomBooking.staticwebassets.runtime.json
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\bin\Debug\net8.0\MeetingRoomBooking.runtimeconfig.dev.json
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\obj\Debug\net8.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.lib.module.js
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\obj\Debug\net8.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.js
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\obj\Debug\net8.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.js
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\obj\Debug\net8.0\HotReload\browser-tools-key.public.json
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\obj\Debug\net8.0\HotReload\browser-tools-key.private.json
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\obj\Debug\net8.0\jsmodules\jsmodules.build.manifest.json
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\obj\Debug\net8.0\scopedcss\scopedcss.cache
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\obj\Debug\net8.0\swae.build.ex.cache
+C:\Users\vaido\Desktop\Projektai\Room_reservation_system\Room_rezervation_system\backend\MeetingRoomBooking\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt

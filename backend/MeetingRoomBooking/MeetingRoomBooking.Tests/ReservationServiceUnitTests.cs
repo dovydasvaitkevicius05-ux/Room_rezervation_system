@@ -177,7 +177,7 @@ namespace MeetingRoomBooking.Tests
             var dto = CreateDto(room.Id, user.Id, TestHelper.Tomorrow(10), TestHelper.Tomorrow(11));
 
             // Act
-            var result = await controller.CreateReservation(dto);
+            var result = await controller.CreateReservationAsync(dto);
 
             // Assert: 201 Created is returned and the reservation is saved as Booked
             var created = Assert.IsType<CreatedAtActionResult>(result.Result);
@@ -205,7 +205,7 @@ namespace MeetingRoomBooking.Tests
             var dto = CreateDto(roomId: 999, user.Id, TestHelper.Tomorrow(10), TestHelper.Tomorrow(11));
 
             // Act
-            var result = await controller.CreateReservation(dto);
+            var result = await controller.CreateReservationAsync(dto);
 
             // Assert: error is returned and nothing is saved
             AssertError(result, 404, "ROOM_NOT_FOUND");
@@ -226,7 +226,7 @@ namespace MeetingRoomBooking.Tests
             var dto = CreateDto(room.Id, organizerId: 999, TestHelper.Tomorrow(10), TestHelper.Tomorrow(11));
 
             // Act
-            var result = await controller.CreateReservation(dto);
+            var result = await controller.CreateReservationAsync(dto);
 
             // Assert: error is returned and nothing is saved
             AssertError(result, 404, "USER_NOT_FOUND");
@@ -248,7 +248,7 @@ namespace MeetingRoomBooking.Tests
             var dto = CreateDto(room.Id, user.Id, TestHelper.Tomorrow(10), TestHelper.Tomorrow(11));
 
             // Act
-            var result = await controller.CreateReservation(dto);
+            var result = await controller.CreateReservationAsync(dto);
 
             // Assert: error is returned and nothing is saved
             AssertError(result, 400, "ROOM_INACTIVE");
@@ -271,7 +271,7 @@ namespace MeetingRoomBooking.Tests
             var dto = CreateDto(room.Id, user.Id, start, start.AddHours(1));
 
             // Act
-            var result = await controller.CreateReservation(dto);
+            var result = await controller.CreateReservationAsync(dto);
 
             // Assert: error is returned and nothing is saved
             AssertError(result, 400, "INVALID_START_TIME");
@@ -294,7 +294,7 @@ namespace MeetingRoomBooking.Tests
             var dto = CreateDto(room.Id, user.Id, start, start.AddHours(-1));
 
             // Act
-            var result = await controller.CreateReservation(dto);
+            var result = await controller.CreateReservationAsync(dto);
 
             // Assert: error is returned and nothing is saved
             AssertError(result, 400, "INVALID_END_TIME");
@@ -323,7 +323,7 @@ namespace MeetingRoomBooking.Tests
                 TestHelper.Tomorrow(10, 30), TestHelper.Tomorrow(11, 30));
 
             // Act
-            var result = await controller.CreateReservation(dto);
+            var result = await controller.CreateReservationAsync(dto);
 
             // Assert: conflict is reported and only the original reservation remains
             AssertError(result, 409, "ROOM_BOOKING_CONFLICT");
@@ -352,7 +352,7 @@ namespace MeetingRoomBooking.Tests
                 TestHelper.Tomorrow(10, 30), TestHelper.Tomorrow(11, 30));
 
             // Act
-            var result = await controller.CreateReservation(dto);
+            var result = await controller.CreateReservationAsync(dto);
 
             // Assert: conflict is reported and only the original reservation remains
             AssertError(result, 409, "ORGANIZER_BOOKING_CONFLICT");
@@ -375,7 +375,7 @@ namespace MeetingRoomBooking.Tests
             var controller = CreateController(context);
 
             // Act
-            var result = await controller.CancelReservation(reservation.Id);
+            var result = await controller.CancelReservationAsync(reservation.Id);
 
             // Assert: 204 No Content is returned and the status is persisted as Cancelled
             Assert.IsType<NoContentResult>(result);
@@ -396,7 +396,7 @@ namespace MeetingRoomBooking.Tests
             var controller = CreateController(context);
 
             // Act
-            var result = await controller.CancelReservation(999);
+            var result = await controller.CancelReservationAsync(999);
 
             // Assert
             Assert.IsType<NotFoundResult>(result);
@@ -421,7 +421,7 @@ namespace MeetingRoomBooking.Tests
 
             // Act: measure the time window in which the end time is expected to be set
             var before = DateTime.Now;
-            var result = await controller.EndReservationEarly(reservation.Id);
+            var result = await controller.EndReservationEarlyAsync(reservation.Id);
             var after = DateTime.Now;
 
             // Assert: status is Completed and PlannedEnd was moved to "now", earlier than the original end
@@ -458,7 +458,7 @@ namespace MeetingRoomBooking.Tests
             var controller = CreateController(context);
 
             // Act
-            var result = await controller.EndReservationEarly(reservation.Id);
+            var result = await controller.EndReservationEarlyAsync(reservation.Id);
 
             // Assert: 400 RESERVATION_NOT_IN_PROGRESS is returned
             var objectResult = Assert.IsAssignableFrom<ObjectResult>(result);

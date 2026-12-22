@@ -1,7 +1,7 @@
 [
   {
     "ContainingType": "MeetingRoomBooking.Controllers.ReservationsController",
-    "Method": "GetReservations",
+    "Method": "GetReservationsAsync",
     "RelativePath": "api/Reservations",
     "HttpMethod": "GET",
     "IsController": true,
@@ -47,7 +47,7 @@
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.ReservationsController",
-    "Method": "CreateReservation",
+    "Method": "CreateReservationAsync",
     "RelativePath": "api/Reservations",
     "HttpMethod": "POST",
     "IsController": true,
@@ -73,7 +73,7 @@
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.ReservationsController",
-    "Method": "GetReservation",
+    "Method": "GetReservationAsync",
     "RelativePath": "api/Reservations/{id}",
     "HttpMethod": "GET",
     "IsController": true,
@@ -99,7 +99,7 @@
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.ReservationsController",
-    "Method": "UpdateReservation",
+    "Method": "UpdateReservationAsync",
     "RelativePath": "api/Reservations/{id}",
     "HttpMethod": "PUT",
     "IsController": true,
@@ -120,7 +120,7 @@
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.ReservationsController",
-    "Method": "DeleteReservation",
+    "Method": "DeleteReservationAsync",
     "RelativePath": "api/Reservations/{id}",
     "HttpMethod": "DELETE",
     "IsController": true,
@@ -136,7 +136,7 @@
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.ReservationsController",
-    "Method": "CancelReservation",
+    "Method": "CancelReservationAsync",
     "RelativePath": "api/Reservations/{id}/cancel",
     "HttpMethod": "PUT",
     "IsController": true,
@@ -152,7 +152,7 @@
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.ReservationsController",
-    "Method": "EndReservationEarly",
+    "Method": "EndReservationEarlyAsync",
     "RelativePath": "api/Reservations/{id}/endEarly",
     "HttpMethod": "PUT",
     "IsController": true,
@@ -168,7 +168,7 @@
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.RoomsController",
-    "Method": "GetRooms",
+    "Method": "GetRoomsAsync",
     "RelativePath": "api/Rooms",
     "HttpMethod": "GET",
     "IsController": true,
@@ -204,7 +204,7 @@
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.RoomsController",
-    "Method": "CreateRoom",
+    "Method": "CreateRoomAsync",
     "RelativePath": "api/Rooms",
     "HttpMethod": "POST",
     "IsController": true,
@@ -220,7 +220,7 @@
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.RoomsController",
-    "Method": "GetRoom",
+    "Method": "GetRoomAsync",
     "RelativePath": "api/Rooms/{id}",
     "HttpMethod": "GET",
     "IsController": true,
@@ -246,7 +246,7 @@
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.RoomsController",
-    "Method": "UpdateRoom",
+    "Method": "UpdateRoomAsync",
     "RelativePath": "api/Rooms/{id}",
     "HttpMethod": "PUT",
     "IsController": true,
@@ -267,7 +267,7 @@
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.RoomsController",
-    "Method": "DeleteRoom",
+    "Method": "DeleteRoomAsync",
     "RelativePath": "api/Rooms/{id}",
     "HttpMethod": "DELETE",
     "IsController": true,
@@ -283,7 +283,7 @@
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.RoomsUsageController",
-    "Method": "GetMostCanceledRooms",
+    "Method": "GetMostCanceledRoomsAsync",
     "RelativePath": "api/RoomsUsage/most-canceled",
     "HttpMethod": "GET",
     "IsController": true,
@@ -303,7 +303,7 @@
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.RoomsUsageController",
-    "Method": "GetMostPopularRooms",
+    "Method": "GetMostPopularRoomsAsync",
     "RelativePath": "api/RoomsUsage/most-popular",
     "HttpMethod": "GET",
     "IsController": true,
@@ -323,7 +323,7 @@
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.UsersController",
-    "Method": "GetUsers",
+    "Method": "GetUsersAsync",
     "RelativePath": "api/Users",
     "HttpMethod": "GET",
     "IsController": true,
@@ -343,7 +343,7 @@
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.UsersController",
-    "Method": "CreateUser",
+    "Method": "CreateUserAsync",
     "RelativePath": "api/Users",
     "HttpMethod": "POST",
     "IsController": true,
@@ -369,7 +369,7 @@
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.UsersController",
-    "Method": "GetUser",
+    "Method": "GetUserAsync",
     "RelativePath": "api/Users/{id}",
     "HttpMethod": "GET",
     "IsController": true,
@@ -395,7 +395,7 @@
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.UsersController",
-    "Method": "UpdateUser",
+    "Method": "UpdateUserAsync",
     "RelativePath": "api/Users/{id}",
     "HttpMethod": "PUT",
     "IsController": true,
@@ -416,7 +416,7 @@
   },
   {
     "ContainingType": "MeetingRoomBooking.Controllers.UsersController",
-    "Method": "DeleteUser",
+    "Method": "DeleteUserAsync",
     "RelativePath": "api/Users/{id}",
     "HttpMethod": "DELETE",
     "IsController": true,

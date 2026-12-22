@@ -27,7 +27,7 @@ namespace MeetingRoomBooking.Controllers
         /// Get all rooms.
         /// </summary>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<RoomDto>>> GetRooms([FromQuery] RoomFilterDto filter)
+        public async Task<ActionResult<IEnumerable<RoomDto>>> GetRoomsAsync([FromQuery] RoomFilterDto filter)
         {
             var query = _context.Rooms.AsQueryable();
 
@@ -72,7 +72,7 @@ namespace MeetingRoomBooking.Controllers
         /// Get room by ID.
         /// </summary>
         [HttpGet("{id}")]
-        public async Task<ActionResult<RoomDto>> GetRoom(int id)
+        public async Task<ActionResult<RoomDto>> GetRoomAsync(int id)
         {
             var room = await _context.Rooms
             .Where(r => r.Id == id)
@@ -103,7 +103,7 @@ namespace MeetingRoomBooking.Controllers
         /// Create a new room.
         /// </summary>
         [HttpPost]
-        public async Task<ActionResult> CreateRoom(
+        public async Task<ActionResult> CreateRoomAsync(
             CreateRoomDto dto)
         {
             var room = new Room
@@ -121,7 +121,7 @@ namespace MeetingRoomBooking.Controllers
             await _context.SaveChangesAsync();
 
             return CreatedAtAction(
-                nameof(GetRoom),
+                nameof(GetRoomAsync),
                 new { id = room.Id },
                 room);
         }
@@ -130,7 +130,7 @@ namespace MeetingRoomBooking.Controllers
         /// Update existing room.
         /// </summary>
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateRoom(
+        public async Task<IActionResult> UpdateRoomAsync(
     int id,
     UpdateRoomDto dto)
         {
@@ -160,7 +160,7 @@ namespace MeetingRoomBooking.Controllers
         /// Delete room.
         /// </summary>
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteRoom(int id)
+        public async Task<IActionResult> DeleteRoomAsync(int id)
         {
             var room = await _context.Rooms.FindAsync(id);
 

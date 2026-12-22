@@ -27,7 +27,7 @@ namespace MeetingRoomBooking.Controllers
         /// Get all users.
         /// </summary>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<UserDto>>> GetUsers()
+        public async Task<ActionResult<IEnumerable<UserDto>>> GetUsersAsync()
         {
             var users = await _context.Users
                 .Select(u => new UserDto
@@ -49,7 +49,7 @@ namespace MeetingRoomBooking.Controllers
         /// Get user by ID.
         /// </summary>
         [HttpGet("{id}")]
-        public async Task<ActionResult<UserDto>> GetUser(int id)
+        public async Task<ActionResult<UserDto>> GetUserAsync(int id)
         {
             var user = await _context.Users
                 .Where(u => u.Id == id)
@@ -79,7 +79,7 @@ namespace MeetingRoomBooking.Controllers
         /// Create a new user.
         /// </summary>
         [HttpPost]
-        public async Task<ActionResult<UserDto>> CreateUser(CreateUserDto dto)
+        public async Task<ActionResult<UserDto>> CreateUserAsync(CreateUserDto dto)
         {
             var user = new User
             {
@@ -97,14 +97,14 @@ namespace MeetingRoomBooking.Controllers
                 Surname = user.Surname
             };
 
-            return CreatedAtAction(nameof(GetUser), new { id = user.Id }, result);
+            return CreatedAtAction(nameof(GetUserAsync), new { id = user.Id }, result);
         }
 
         /// <summary>
         /// Update existing user.
         /// </summary>
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateUser(int id, UpdateUserDto dto)
+        public async Task<IActionResult> UpdateUserAsync(int id, UpdateUserDto dto)
         {
             var user = await _context.Users.FindAsync(id);
 
@@ -128,7 +128,7 @@ namespace MeetingRoomBooking.Controllers
         /// Delete user.
         /// </summary>
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteUser(int id)
+        public async Task<IActionResult> DeleteUserAsync(int id)
         {
             var user = await _context.Users.FindAsync(id);
 

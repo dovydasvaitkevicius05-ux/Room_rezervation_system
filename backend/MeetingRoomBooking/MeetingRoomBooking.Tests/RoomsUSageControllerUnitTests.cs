@@ -50,7 +50,7 @@ namespace MeetingRoomBooking.Tests
             var controller = new RoomsUsageController(context);
 
             // Act
-            var result = await controller.GetMostPopularRooms();
+            var result = await controller.GetMostPopularRoomsAsync();
 
             // Assert: all three rooms are returned
             var rooms = Assert.IsAssignableFrom<IEnumerable<RoomUsageDto>>(result.Value).ToList();
