@@ -5,15 +5,15 @@ public enum ReservationStatus
     /// <summary>
     /// Planned meeting.
     /// </summary>
-    Booked = 0,
+    Booked,
 
     /// <summary>
     /// Meeting finished.
     /// </summary>
-    Completed = 1,
+    Completed,
 
     /// <summary>
     /// Reservation canceled.
     /// </summary>
-    Cancelled = 2
+    Cancelled
 }

@@ -1,14 +1,34 @@
-﻿using MeetingRoomBooking.Controllers;
+﻿
+using AutoMapper;
+using MeetingRoomBooking.Data;
 using MeetingRoomBooking.DTOs.Rooms;
+using MeetingRoomBooking.Services;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace MeetingRoomBooking.Tests
 {
     /// <summary>
-    /// Tests for room listing and filtering (by minimum capacity and by floor).
+    /// Tests for room listing and filtering.
     /// </summary>
     public class RoomServiceTests
     {
+        private static IMapper CreateMapper()
+        {
+            var configuration = new MapperConfiguration(
+                cfg => cfg.AddMaps(typeof(RoomsService).Assembly),
+                NullLoggerFactory.Instance);
+
+            configuration.AssertConfigurationIsValid();
+
+            return configuration.CreateMapper();
+        }
+
+        private static RoomsService CreateService(AppDbContext context)
+        {
+            return new RoomsService(context, CreateMapper());
+        }
+
         // 13
         /// <summary>
         /// Filtering by minimum capacity returns only rooms whose capacity
@@ -17,21 +37,25 @@ namespace MeetingRoomBooking.Tests
         [Fact]
         public async Task GetFilteredRooms_ShouldReturnOnlyRoomsMatchingCapacity()
         {
-            // Arrange: rooms with capacities 4, 10 and 20
+            // Arrange
             using var context = TestHelper.CreateContext();
+
             TestHelper.AddRoom(context, "Small", maxCapacity: 4);
             TestHelper.AddRoom(context, "Medium", maxCapacity: 10);
             TestHelper.AddRoom(context, "Large", maxCapacity: 20);
-            var controller = new RoomsController(context);
 
-            // Act: request rooms that fit at least 10 people
-            var result = await controller.GetRoomsAsync(new RoomFilterDto { MinCapacity = 10 });
+            var service = CreateService(context);
 
-            // Assert: only "Medium" and "Large" are returned; "Small" is excluded
-            var rooms = Assert.IsAssignableFrom<IEnumerable<RoomDto>>(result.Value).ToList();
+            // Act
+            var rooms = (await service.GetRoomsAsync(
+                new RoomFilterDto { MinCapacity = 10 })).ToList();
+
+            // Assert
             Assert.Equal(2, rooms.Count);
-            Assert.All(rooms, r => Assert.True(r.Capacity >= 10));
-            Assert.DoesNotContain(rooms, r => r.Name == "Small");
+            Assert.All(rooms, room => Assert.True(room.Capacity >= 10));
+            Assert.DoesNotContain(rooms, room => room.Name == "Small");
+            Assert.Contains(rooms, room => room.Name == "Medium");
+            Assert.Contains(rooms, room => room.Name == "Large");
         }
 
         // 14
@@ -41,21 +65,25 @@ namespace MeetingRoomBooking.Tests
         [Fact]
         public async Task GetFilteredRooms_ShouldReturnOnlyRoomsOnSpecifiedFloor()
         {
-            // Arrange: one room on floor 1, two on floor 2 and one on floor 3
+            // Arrange
             using var context = TestHelper.CreateContext();
+
             TestHelper.AddRoom(context, "Floor1-A", floor: 1);
             TestHelper.AddRoom(context, "Floor2-A", floor: 2);
             TestHelper.AddRoom(context, "Floor2-B", floor: 2);
             TestHelper.AddRoom(context, "Floor3-A", floor: 3);
-            var controller = new RoomsController(context);
 
-            // Act: request rooms on floor 2
-            var result = await controller.GetRoomsAsync(new RoomFilterDto { Floor = 2 });
+            var service = CreateService(context);
 
-            // Assert: exactly the two floor-2 rooms are returned
-            var rooms = Assert.IsAssignableFrom<IEnumerable<RoomDto>>(result.Value).ToList();
+            // Act
+            var rooms = (await service.GetRoomsAsync(
+                new RoomFilterDto { Floor = 2 })).ToList();
+
+            // Assert
             Assert.Equal(2, rooms.Count);
-            Assert.All(rooms, r => Assert.Equal(2, r.Floor));
+            Assert.All(rooms, room => Assert.Equal(2, room.Floor));
+            Assert.Contains(rooms, room => room.Name == "Floor2-A");
+            Assert.Contains(rooms, room => room.Name == "Floor2-B");
         }
     }
 }

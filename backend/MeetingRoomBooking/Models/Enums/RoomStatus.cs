@@ -5,12 +5,12 @@
         /// <summary>
         /// Room is active, reservation can be made.
         /// </summary>
-        Active = 0,
+        Active,
 
         /// <summary>
         /// Room is inactive, reservation cannot be made.
         /// </summary>
-        Inactive = 1,
+        Inactive,
 
     }
 }
